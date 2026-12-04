@@ -1,0 +1,193 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar o Simline",
+        "description": "Crie uma chave de API no painel do Simline, em Desenvolvedores → Chaves de API ({dashboard_url}). Dê a ela os escopos send e read para que as mensagens recebidas sejam configuradas automaticamente.",
+        "data": {
+          "api_key": "Chave de API",
+          "base_url": "Endereço da API"
+        },
+        "data_description": {
+          "api_key": "Começa com sl_live_.",
+          "base_url": "Deixe como está, a menos que você rode sua própria API do Simline."
+        }
+      },
+      "webhook_manual": {
+        "title": "Mensagens recebidas",
+        "description": "O envio funciona. Não foi possível configurar as mensagens recebidas automaticamente, geralmente porque o Home Assistant não tem um endereço https público (Home Assistant Cloud, ou uma URL externa em Configurações → Sistema → Rede) ou porque a chave de API não tem o escopo read. Resposta do Simline: {reason}\n\nPara receber SMS, abra o painel do Simline ({dashboard_url}), vá em Desenvolvedores → Webhooks → Adicionar endpoint, informe esta URL e escolha os eventos message.received, device.online e device.offline:\n\n{webhook_url}\n\nDepois cole o segredo de assinatura abaixo. Deixe vazio para apenas enviar SMS.",
+        "data": {
+          "webhook_secret": "Segredo de assinatura do webhook"
+        },
+        "data_description": {
+          "webhook_secret": "Começa com whsec_. Exibido uma única vez, ao criar o endpoint."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Chave de API do Simline",
+        "description": "A chave de API do Simline parou de funcionar (revogada ou excluída). Informe uma nova.",
+        "data": {
+          "api_key": "Chave de API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Não foi possível acessar a API do Simline.",
+      "invalid_auth": "Esta chave de API não é válida.",
+      "missing_send_scope": "Esta chave de API não pode enviar SMS. Crie uma com o escopo send.",
+      "invalid_secret": "Um segredo de assinatura começa com whsec_.",
+      "unknown": "Erro inesperado."
+    },
+    "abort": {
+      "already_configured": "Esta chave de API já está configurada.",
+      "reauth_successful": "A nova chave de API funciona."
+    }
+  },
+  "config_subentries": {
+    "recipient": {
+      "initiate_flow": {
+        "user": "Adicionar destinatário"
+      },
+      "entry_type": "Destinatário",
+      "step": {
+        "user": {
+          "title": "Adicionar um destinatário",
+          "description": "Cada destinatário ganha uma entidade de notificação, para que notify.send_message possa enviar SMS a ele.",
+          "data": {
+            "name": "Nome",
+            "phone_number": "Número de telefone",
+            "from": "Enviar de (opcional)"
+          },
+          "data_description": {
+            "phone_number": "Formato internacional, por exemplo +5511912345678.",
+            "from": "Um ID de SIM (sim_…), o número de um SIM ou um ID de telefone (dev_…). Vazio: o Simline escolhe um telefone conectado."
+          }
+        },
+        "reconfigure": {
+          "title": "Editar destinatário",
+          "data": {
+            "name": "Nome",
+            "phone_number": "Número de telefone",
+            "from": "Enviar de (opcional)"
+          },
+          "data_description": {
+            "phone_number": "Formato internacional, por exemplo +5511912345678.",
+            "from": "Um ID de SIM (sim_…), o número de um SIM ou um ID de telefone (dev_…). Vazio: o Simline escolhe um telefone conectado."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Informe o número no formato internacional, começando com +."
+      },
+      "abort": {
+        "reconfigure_successful": "Destinatário atualizado."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_received": {
+        "name": "Último SMS recebido",
+        "state_attributes": {
+          "from": {
+            "name": "De"
+          },
+          "sim": {
+            "name": "Slot do SIM"
+          },
+          "device": {
+            "name": "Telefone"
+          },
+          "channel": {
+            "name": "Canal"
+          },
+          "message_id": {
+            "name": "ID da mensagem"
+          },
+          "received_at": {
+            "name": "Recebido em"
+          }
+        }
+      },
+      "presence": {
+        "name": "Presença",
+        "state": {
+          "connected": "Conectado",
+          "unreachable": "Inacessível",
+          "unpaired": "Desemparelhado"
+        },
+        "state_attributes": {
+          "device_id": {
+            "name": "ID do dispositivo Simline"
+          },
+          "changed_at": {
+            "name": "Alterado em"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send_sms": {
+      "name": "Enviar SMS",
+      "description": "Envia um SMS pelo seu telefone com o Simline.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Conta Simline",
+          "description": "Necessário apenas quando há mais de uma chave de API do Simline configurada."
+        },
+        "to": {
+          "name": "Para",
+          "description": "Números no formato internacional (+…). Um SMS é enviado para cada um."
+        },
+        "message": {
+          "name": "Mensagem",
+          "description": "O texto, até 1600 caracteres."
+        },
+        "from": {
+          "name": "De",
+          "description": "O SIM de envio: um ID de SIM (sim_…), o número do SIM ou um ID de telefone (dev_…). Padrão: o Simline escolhe um telefone conectado."
+        },
+        "channel": {
+          "name": "Canal",
+          "description": "SMS a partir de um telefone Android. iMessage precisa de um iPhone conectado pelo Simline para Mac."
+        }
+      }
+    }
+  },
+  "selector": {
+    "channel": {
+      "options": {
+        "sms": "SMS",
+        "imessage": "iMessage",
+        "sms_or_imessage": "SMS e, se falhar, iMessage"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "A chave de API do Simline foi recusada. Autentique a integração novamente com uma nova chave."
+    },
+    "cannot_connect": {
+      "message": "Não foi possível acessar a API do Simline: {error}"
+    },
+    "send_invalid": {
+      "message": "O Simline recusou o SMS para {to}: {reason}"
+    },
+    "send_refused": {
+      "message": "O Simline não conseguiu enviar o SMS para {to}: {reason}"
+    },
+    "invalid_number": {
+      "message": "{number} não é um número no formato internacional (+ e código do país)."
+    },
+    "config_entry_required": {
+      "message": "Há várias contas Simline configuradas: escolha uma com config_entry_id."
+    },
+    "unknown_config_entry": {
+      "message": "Esta não é uma entrada de configuração do Simline."
+    },
+    "not_loaded": {
+      "message": "O Simline não está carregado."
+    }
+  }
+}

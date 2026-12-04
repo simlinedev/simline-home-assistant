@@ -1,0 +1,21 @@
+{
+  "entity": {
+    "notify": {
+      "recipient": { "default": "mdi:message-text" }
+    },
+    "sensor": {
+      "last_received": { "default": "mdi:message-arrow-left" },
+      "presence": {
+        "default": "mdi:cellphone",
+        "state": {
+          "connected": "mdi:cellphone-check",
+          "unreachable": "mdi:cellphone-off",
+          "unpaired": "mdi:cellphone-remove"
+        }
+      }
+    }
+  },
+  "services": {
+    "send_sms": { "service": "mdi:message-arrow-right" }
+  }
+}

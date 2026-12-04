@@ -1,0 +1,193 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "חיבור Simline",
+        "description": "צרו מפתח API בלוח הבקרה של Simline, תחת מפתחים ← מפתחות API ({dashboard_url}). תנו לו את ההרשאות send ו-read כדי שקבלת הודעות תוגדר אוטומטית.",
+        "data": {
+          "api_key": "מפתח API",
+          "base_url": "כתובת ה-API"
+        },
+        "data_description": {
+          "api_key": "מתחיל ב-sl_live_.",
+          "base_url": "השאירו כמו שזה, אלא אם אתם מריצים API משלכם של Simline."
+        }
+      },
+      "webhook_manual": {
+        "title": "הודעות נכנסות",
+        "description": "השליחה עובדת. לא ניתן היה להגדיר קבלת הודעות אוטומטית, בדרך כלל כי ל-Home Assistant אין כתובת https ציבורית (Home Assistant Cloud, או כתובת חיצונית בהגדרות ← מערכת ← רשת) או כי למפתח ה-API אין הרשאת read. תשובת Simline: {reason}\n\nכדי לקבל הודעות, פתחו את לוח הבקרה של Simline ({dashboard_url}), עברו אל מפתחים ← Webhooks ← הוספת נקודת קצה, הזינו את הכתובת הזו ובחרו את האירועים message.received, device.online ו-device.offline:\n\n{webhook_url}\n\nואז הדביקו למטה את סוד החתימה. השאירו ריק כדי רק לשלוח הודעות.",
+        "data": {
+          "webhook_secret": "סוד החתימה של ה-webhook"
+        },
+        "data_description": {
+          "webhook_secret": "מתחיל ב-whsec_. מוצג פעם אחת בלבד, ביצירת נקודת הקצה."
+        }
+      },
+      "reauth_confirm": {
+        "title": "מפתח API של Simline",
+        "description": "מפתח ה-API של Simline הפסיק לעבוד (בוטל או נמחק). הזינו מפתח חדש.",
+        "data": {
+          "api_key": "מפתח API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "לא ניתן להתחבר ל-API של Simline.",
+      "invalid_auth": "מפתח ה-API הזה אינו תקין.",
+      "missing_send_scope": "מפתח ה-API הזה לא יכול לשלוח הודעות. צרו מפתח עם הרשאת send.",
+      "invalid_secret": "סוד חתימה מתחיל ב-whsec_.",
+      "unknown": "שגיאה לא צפויה."
+    },
+    "abort": {
+      "already_configured": "מפתח ה-API הזה כבר מוגדר.",
+      "reauth_successful": "המפתח החדש עובד."
+    }
+  },
+  "config_subentries": {
+    "recipient": {
+      "initiate_flow": {
+        "user": "הוספת נמען"
+      },
+      "entry_type": "נמען",
+      "step": {
+        "user": {
+          "title": "הוספת נמען",
+          "description": "לכל נמען יש ישות התראה, כך ש-notify.send_message יכול לשלוח לו הודעה.",
+          "data": {
+            "name": "שם",
+            "phone_number": "מספר טלפון",
+            "from": "שליחה מ- (אופציונלי)"
+          },
+          "data_description": {
+            "phone_number": "בפורמט בינלאומי, למשל +972501234567.",
+            "from": "מזהה SIM (sim_…), מספר של SIM או מזהה טלפון (dev_…). ריק: Simline בוחר טלפון מחובר."
+          }
+        },
+        "reconfigure": {
+          "title": "עריכת נמען",
+          "data": {
+            "name": "שם",
+            "phone_number": "מספר טלפון",
+            "from": "שליחה מ- (אופציונלי)"
+          },
+          "data_description": {
+            "phone_number": "בפורמט בינלאומי, למשל +972501234567.",
+            "from": "מזהה SIM (sim_…), מספר של SIM או מזהה טלפון (dev_…). ריק: Simline בוחר טלפון מחובר."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "הזינו את המספר בפורמט בינלאומי, החל ב-+."
+      },
+      "abort": {
+        "reconfigure_successful": "הנמען עודכן."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_received": {
+        "name": "ההודעה האחרונה שהתקבלה",
+        "state_attributes": {
+          "from": {
+            "name": "מאת"
+          },
+          "sim": {
+            "name": "חריץ SIM"
+          },
+          "device": {
+            "name": "טלפון"
+          },
+          "channel": {
+            "name": "ערוץ"
+          },
+          "message_id": {
+            "name": "מזהה הודעה"
+          },
+          "received_at": {
+            "name": "התקבלה ב-"
+          }
+        }
+      },
+      "presence": {
+        "name": "נוכחות",
+        "state": {
+          "connected": "מחובר",
+          "unreachable": "לא זמין",
+          "unpaired": "לא מצומד"
+        },
+        "state_attributes": {
+          "device_id": {
+            "name": "מזהה מכשיר Simline"
+          },
+          "changed_at": {
+            "name": "השתנה ב-"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send_sms": {
+      "name": "שליחת SMS",
+      "description": "שולח הודעת טקסט מהטלפון שלכם עם Simline.",
+      "fields": {
+        "config_entry_id": {
+          "name": "חשבון Simline",
+          "description": "נדרש רק כשמוגדר יותר ממפתח API אחד של Simline."
+        },
+        "to": {
+          "name": "אל",
+          "description": "מספרים בפורמט בינלאומי (+…). הודעה אחת נשלחת לכל מספר."
+        },
+        "message": {
+          "name": "הודעה",
+          "description": "הטקסט, עד 1600 תווים."
+        },
+        "from": {
+          "name": "מאת",
+          "description": "ה-SIM שממנו שולחים: מזהה SIM (sim_…), מספר ה-SIM או מזהה טלפון (dev_…). ברירת מחדל: Simline בוחר טלפון מחובר."
+        },
+        "channel": {
+          "name": "ערוץ",
+          "description": "SMS מטלפון Android. iMessage דורש iPhone שמחובר דרך Simline for Mac."
+        }
+      }
+    }
+  },
+  "selector": {
+    "channel": {
+      "options": {
+        "sms": "SMS",
+        "imessage": "iMessage",
+        "sms_or_imessage": "SMS, ואם נכשל אז iMessage"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "מפתח ה-API של Simline נדחה. אמתו את השילוב מחדש עם מפתח חדש."
+    },
+    "cannot_connect": {
+      "message": "לא ניתן להתחבר ל-API של Simline: {error}"
+    },
+    "send_invalid": {
+      "message": "Simline דחה את ההודעה אל {to}: {reason}"
+    },
+    "send_refused": {
+      "message": "Simline לא הצליח לשלוח את ההודעה אל {to}: {reason}"
+    },
+    "invalid_number": {
+      "message": "{number} אינו מספר בפורמט בינלאומי (+ וקידומת מדינה)."
+    },
+    "config_entry_required": {
+      "message": "מוגדרים כמה חשבונות Simline: בחרו אחד עם config_entry_id."
+    },
+    "unknown_config_entry": {
+      "message": "זו אינה רשומת הגדרה של Simline."
+    },
+    "not_loaded": {
+      "message": "Simline לא נטען."
+    }
+  }
+}

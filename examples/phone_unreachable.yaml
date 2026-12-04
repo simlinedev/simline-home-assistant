@@ -1,0 +1,16 @@
+# Warn in Home Assistant when the Simline phone stops answering (switched off, no battery,
+# app stopped). A text would not get through then, so use another channel.
+alias: "Simline phone unreachable"
+triggers:
+  - trigger: state
+    entity_id: sensor.pixel_7_presence
+    to: "unreachable"
+actions:
+  - action: persistent_notification.create
+    data:
+      title: "SMS alerts are down"
+      message: >-
+        The phone that sends your SMS alerts is unreachable since
+        {{ state_attr('sensor.pixel_7_presence', 'changed_at') }}.
+        Check that it is on, charged and online.
+mode: single

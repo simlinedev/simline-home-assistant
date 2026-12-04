@@ -1,0 +1,193 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Simline",
+        "description": "Create an API key in the Simline dashboard under Developers → API keys ({dashboard_url}). Give it both the send and read scopes so incoming texts can be set up automatically.",
+        "data": {
+          "api_key": "API key",
+          "base_url": "API address"
+        },
+        "data_description": {
+          "api_key": "Starts with sl_live_.",
+          "base_url": "Leave as is unless you run your own Simline API."
+        }
+      },
+      "webhook_manual": {
+        "title": "Incoming texts",
+        "description": "Sending works. Incoming texts could not be set up automatically, usually because Home Assistant has no public https address (Home Assistant Cloud, or an external URL in Settings → System → Network) or because the API key lacks the read scope. Simline said: {reason}\n\nTo receive texts, open the Simline dashboard ({dashboard_url}), go to Developers → Webhooks → Add endpoint, enter this URL and choose the events message.received, device.online and device.offline:\n\n{webhook_url}\n\nThen paste the signing secret below. Leave it empty to only send texts.",
+        "data": {
+          "webhook_secret": "Webhook signing secret"
+        },
+        "data_description": {
+          "webhook_secret": "Starts with whsec_. Shown once when you create the endpoint."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Simline API key",
+        "description": "The Simline API key stopped working (revoked or deleted). Enter a new one.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the Simline API.",
+      "invalid_auth": "This API key is not valid.",
+      "missing_send_scope": "This API key cannot send texts. Create one with the send scope.",
+      "invalid_secret": "A signing secret starts with whsec_.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This API key is already set up.",
+      "reauth_successful": "The new API key works."
+    }
+  },
+  "config_subentries": {
+    "recipient": {
+      "initiate_flow": {
+        "user": "Add recipient"
+      },
+      "entry_type": "Recipient",
+      "step": {
+        "user": {
+          "title": "Add a recipient",
+          "description": "Each recipient gets a notify entity, so notify.send_message can text them.",
+          "data": {
+            "name": "Name",
+            "phone_number": "Phone number",
+            "from": "Send from (optional)"
+          },
+          "data_description": {
+            "phone_number": "International format, for example +33612345678.",
+            "from": "A SIM id (sim_…), a SIM's phone number or a phone id (dev_…). Empty: Simline picks a connected phone."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit recipient",
+          "data": {
+            "name": "Name",
+            "phone_number": "Phone number",
+            "from": "Send from (optional)"
+          },
+          "data_description": {
+            "phone_number": "International format, for example +33612345678.",
+            "from": "A SIM id (sim_…), a SIM's phone number or a phone id (dev_…). Empty: Simline picks a connected phone."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Enter the number in international format, starting with +."
+      },
+      "abort": {
+        "reconfigure_successful": "Recipient updated."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_received": {
+        "name": "Last received text",
+        "state_attributes": {
+          "from": {
+            "name": "From"
+          },
+          "sim": {
+            "name": "SIM slot"
+          },
+          "device": {
+            "name": "Phone"
+          },
+          "channel": {
+            "name": "Channel"
+          },
+          "message_id": {
+            "name": "Message ID"
+          },
+          "received_at": {
+            "name": "Received at"
+          }
+        }
+      },
+      "presence": {
+        "name": "Presence",
+        "state": {
+          "connected": "Connected",
+          "unreachable": "Unreachable",
+          "unpaired": "Unpaired"
+        },
+        "state_attributes": {
+          "device_id": {
+            "name": "Simline device ID"
+          },
+          "changed_at": {
+            "name": "Changed at"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send_sms": {
+      "name": "Send SMS",
+      "description": "Sends a text message through your phone with Simline.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Simline account",
+          "description": "Needed only when more than one Simline API key is set up."
+        },
+        "to": {
+          "name": "To",
+          "description": "Phone numbers in international format (+…). One text is sent to each."
+        },
+        "message": {
+          "name": "Message",
+          "description": "The text, up to 1600 characters."
+        },
+        "from": {
+          "name": "From",
+          "description": "The SIM to send from: a SIM id (sim_…), the SIM's phone number, or a phone id (dev_…). Default: Simline picks a connected phone."
+        },
+        "channel": {
+          "name": "Channel",
+          "description": "SMS from an Android phone. iMessage needs an iPhone connected through Simline for Mac."
+        }
+      }
+    }
+  },
+  "selector": {
+    "channel": {
+      "options": {
+        "sms": "SMS",
+        "imessage": "iMessage",
+        "sms_or_imessage": "SMS, then iMessage if SMS fails"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "The Simline API key was rejected. Re-authenticate the integration with a new key."
+    },
+    "cannot_connect": {
+      "message": "Could not reach the Simline API: {error}"
+    },
+    "send_invalid": {
+      "message": "Simline refused the text to {to}: {reason}"
+    },
+    "send_refused": {
+      "message": "Simline could not send the text to {to}: {reason}"
+    },
+    "invalid_number": {
+      "message": "{number} is not a phone number in international format (+ and country code)."
+    },
+    "config_entry_required": {
+      "message": "Several Simline accounts are set up: choose one with config_entry_id."
+    },
+    "unknown_config_entry": {
+      "message": "This is not a Simline config entry."
+    },
+    "not_loaded": {
+      "message": "Simline is not loaded."
+    }
+  }
+}

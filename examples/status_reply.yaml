@@ -1,0 +1,21 @@
+# Text STATUS to your Simline phone and get a reply with the state of the house.
+# Only numbers in the list get an answer: anyone can text your phone.
+alias: "Reply to STATUS texts"
+triggers:
+  - trigger: event
+    event_type: simline_message_received
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.body | trim | upper == 'STATUS' }}"
+  - condition: template
+    value_template: "{{ trigger.event.data.from in ['+33612345678', '+33698765432'] }}"
+actions:
+  - action: simline.send_sms
+    data:
+      to: "{{ trigger.event.data.from }}"
+      # Answer from the phone the text arrived on.
+      from: "{{ trigger.event.data.device }}"
+      message: >-
+        Front door: {{ states('binary_sensor.front_door') }}.
+        Alarm: {{ states('alarm_control_panel.home') }}.
+mode: queued

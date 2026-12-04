@@ -1,0 +1,17 @@
+# Publishing a GitHub release (tag vX.Y.Z) attaches nothing: HACS downloads the tagged source.
+# This job only checks that the tag matches manifest.json's version.
+name: Release check
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches manifest version
+        run: |
+          version=$(python3 -c "import json;print(json.load(open('custom_components/simline/manifest.json'))['version'])")
+          test "v$version" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != manifest v$version"; exit 1; }

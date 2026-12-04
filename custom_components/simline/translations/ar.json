@@ -1,0 +1,193 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ربط Simline",
+        "description": "أنشئ مفتاح API في لوحة تحكم Simline، ضمن المطورون ← مفاتيح API ({dashboard_url}). امنحه صلاحيتي send وread ليُضبط استقبال الرسائل تلقائيًا.",
+        "data": {
+          "api_key": "مفتاح API",
+          "base_url": "عنوان API"
+        },
+        "data_description": {
+          "api_key": "يبدأ بـ sl_live_.",
+          "base_url": "اتركه كما هو ما لم تشغّل واجهة Simline API خاصة بك."
+        }
+      },
+      "webhook_manual": {
+        "title": "الرسائل الواردة",
+        "description": "الإرسال يعمل. تعذّر ضبط استقبال الرسائل تلقائيًا، غالبًا لأن Home Assistant ليس له عنوان https عام (Home Assistant Cloud، أو عنوان URL خارجي في الإعدادات ← النظام ← الشبكة) أو لأن مفتاح API لا يملك صلاحية read. ردّ Simline: {reason}\n\nلاستقبال الرسائل، افتح لوحة تحكم Simline ({dashboard_url})، واذهب إلى المطورون ← Webhooks ← إضافة نقطة نهاية، وأدخل هذا العنوان واختر الأحداث message.received وdevice.online وdevice.offline:\n\n{webhook_url}\n\nثم الصق سرّ التوقيع أدناه. اتركه فارغًا للإرسال فقط.",
+        "data": {
+          "webhook_secret": "سرّ توقيع الـ webhook"
+        },
+        "data_description": {
+          "webhook_secret": "يبدأ بـ whsec_. يُعرض مرة واحدة عند إنشاء نقطة النهاية."
+        }
+      },
+      "reauth_confirm": {
+        "title": "مفتاح Simline API",
+        "description": "توقف مفتاح Simline API عن العمل (أُلغي أو حُذف). أدخل مفتاحًا جديدًا.",
+        "data": {
+          "api_key": "مفتاح API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "تعذّر الوصول إلى Simline API.",
+      "invalid_auth": "مفتاح API هذا غير صالح.",
+      "missing_send_scope": "مفتاح API هذا لا يستطيع إرسال الرسائل. أنشئ مفتاحًا بصلاحية send.",
+      "invalid_secret": "سرّ التوقيع يبدأ بـ whsec_.",
+      "unknown": "خطأ غير متوقع."
+    },
+    "abort": {
+      "already_configured": "مفتاح API هذا مضبوط بالفعل.",
+      "reauth_successful": "المفتاح الجديد يعمل."
+    }
+  },
+  "config_subentries": {
+    "recipient": {
+      "initiate_flow": {
+        "user": "إضافة مستلم"
+      },
+      "entry_type": "مستلم",
+      "step": {
+        "user": {
+          "title": "إضافة مستلم",
+          "description": "يحصل كل مستلم على كيان إشعار، ليتمكن notify.send_message من مراسلته.",
+          "data": {
+            "name": "الاسم",
+            "phone_number": "رقم الهاتف",
+            "from": "الإرسال من (اختياري)"
+          },
+          "data_description": {
+            "phone_number": "بالصيغة الدولية، مثل +971501234567.",
+            "from": "معرّف شريحة (sim_…) أو رقم شريحة أو معرّف هاتف (dev_…). فارغ: يختار Simline هاتفًا متصلًا."
+          }
+        },
+        "reconfigure": {
+          "title": "تعديل المستلم",
+          "data": {
+            "name": "الاسم",
+            "phone_number": "رقم الهاتف",
+            "from": "الإرسال من (اختياري)"
+          },
+          "data_description": {
+            "phone_number": "بالصيغة الدولية، مثل +971501234567.",
+            "from": "معرّف شريحة (sim_…) أو رقم شريحة أو معرّف هاتف (dev_…). فارغ: يختار Simline هاتفًا متصلًا."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "أدخل الرقم بالصيغة الدولية، بدءًا بـ +."
+      },
+      "abort": {
+        "reconfigure_successful": "تم تحديث المستلم."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_received": {
+        "name": "آخر رسالة واردة",
+        "state_attributes": {
+          "from": {
+            "name": "من"
+          },
+          "sim": {
+            "name": "فتحة الشريحة"
+          },
+          "device": {
+            "name": "الهاتف"
+          },
+          "channel": {
+            "name": "القناة"
+          },
+          "message_id": {
+            "name": "معرّف الرسالة"
+          },
+          "received_at": {
+            "name": "وقت الاستلام"
+          }
+        }
+      },
+      "presence": {
+        "name": "الحضور",
+        "state": {
+          "connected": "متصل",
+          "unreachable": "يتعذّر الوصول إليه",
+          "unpaired": "غير مقترن"
+        },
+        "state_attributes": {
+          "device_id": {
+            "name": "معرّف جهاز Simline"
+          },
+          "changed_at": {
+            "name": "وقت التغيير"
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "send_sms": {
+      "name": "إرسال رسالة SMS",
+      "description": "يرسل رسالة نصية عبر هاتفك باستخدام Simline.",
+      "fields": {
+        "config_entry_id": {
+          "name": "حساب Simline",
+          "description": "مطلوب فقط عند ضبط أكثر من مفتاح Simline API."
+        },
+        "to": {
+          "name": "إلى",
+          "description": "أرقام بالصيغة الدولية (+…). تُرسل رسالة إلى كل رقم."
+        },
+        "message": {
+          "name": "الرسالة",
+          "description": "النص، حتى 1600 حرف."
+        },
+        "from": {
+          "name": "من",
+          "description": "الشريحة التي يُرسل منها: معرّف شريحة (sim_…) أو رقمها أو معرّف هاتف (dev_…). الافتراضي: يختار Simline هاتفًا متصلًا."
+        },
+        "channel": {
+          "name": "القناة",
+          "description": "SMS من هاتف Android. يتطلب iMessage جهاز iPhone متصلًا عبر Simline for Mac."
+        }
+      }
+    }
+  },
+  "selector": {
+    "channel": {
+      "options": {
+        "sms": "SMS",
+        "imessage": "iMessage",
+        "sms_or_imessage": "SMS، ثم iMessage إذا فشلت"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "رُفض مفتاح Simline API. أعد مصادقة التكامل بمفتاح جديد."
+    },
+    "cannot_connect": {
+      "message": "تعذّر الوصول إلى Simline API: {error}"
+    },
+    "send_invalid": {
+      "message": "رفض Simline الرسالة إلى {to}: {reason}"
+    },
+    "send_refused": {
+      "message": "تعذّر على Simline إرسال الرسالة إلى {to}: {reason}"
+    },
+    "invalid_number": {
+      "message": "{number} ليس رقمًا بالصيغة الدولية (+ ورمز الدولة)."
+    },
+    "config_entry_required": {
+      "message": "توجد عدة حسابات Simline: اختر واحدًا عبر config_entry_id."
+    },
+    "unknown_config_entry": {
+      "message": "هذا ليس إدخال إعداد لـ Simline."
+    },
+    "not_loaded": {
+      "message": "Simline غير محمّل."
+    }
+  }
+}

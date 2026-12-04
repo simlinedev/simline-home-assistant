@@ -1,0 +1,35 @@
+send_sms:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: simline
+    to:
+      required: true
+      example: "+33612345678"
+      selector:
+        text:
+          type: tel
+          multiple: true
+    message:
+      required: true
+      example: "The front door opened at 14:02"
+      selector:
+        text:
+          multiline: true
+    from:
+      required: false
+      example: "sim_..."
+      selector:
+        text:
+    channel:
+      required: false
+      default: sms
+      selector:
+        select:
+          translation_key: channel
+          options:
+            - sms
+            - imessage
+            - sms_or_imessage

@@ -1,0 +1,17 @@
+# Text Maya when the front door opens.
+# Needs: a recipient "Maya" (Settings → Devices & services → Simline → Add recipient),
+# which creates notify.maya, and a door sensor binary_sensor.front_door.
+alias: "Front door opened: text Maya"
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.front_door
+    from: "off"
+    to: "on"
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.maya
+    data:
+      title: "Home"
+      message: "Front door opened at {{ now().strftime('%H:%M') }}"
+mode: single
