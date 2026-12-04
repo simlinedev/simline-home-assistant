@@ -22,6 +22,8 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # Remove once the Simline icon is merged into home-assistant/brands.
+          ignore: brands
 
   tests:
     runs-on: ubuntu-latest
